@@ -257,6 +257,18 @@ def get_client_id(default=False):
         return kodi.decode_utf8(b64decode(CLIENT_ID))
 
 
+def get_configured_client_id():
+    """The Client-ID exactly as configured -- without the bundled fallback get_client_id() applies.
+
+    An empty result means "not configured, or the setting could not be read right now". Kodi
+    hands out settings across processes, so a read can come back empty while another process
+    is writing settings.xml; get_client_id() turns that into the bundled Client-ID, which is a
+    perfectly valid value and therefore indistinguishable from the user picking a different one.
+    Anything that watches the Client-ID for *changes* has to read it through here instead.
+    """
+    return kodi.decode_utf8((kodi.get_setting('oauth_clientid') or '').strip())
+
+
 def get_private_client_id():
     settings_id = kodi.get_setting('private_oauth_clientid')
     stripped_id = settings_id.strip()

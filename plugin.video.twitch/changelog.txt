@@ -1,3 +1,14 @@
+4.0.4 (2026-08-24)
+[fix] a routine token refresh no longer wipes the token it just obtained
+    - every token write mirrors into the Kodi settings, which fires onSettingsChanged
+    - the Client-ID watchdog read the Client-ID via get_client_id(), which silently falls
+      back to the bundled Client-ID whenever the setting reads empty - and Kodi does return
+      empty reads while another process writes settings.xml
+    - the fallback value is a valid Client-ID, so the watchdog saw a "change" and discarded
+      the token; in practice this killed a successful refresh 127 ms after it completed
+    - the watchdog now reads the raw setting (get_configured_client_id()) and treats an empty
+      read as "unknown" instead of as a change
+
 4.0.3 (2026-08-19)
 [rem] follow/unfollow removed - dead in three ways
     - the context menu entries were never attached to any list item

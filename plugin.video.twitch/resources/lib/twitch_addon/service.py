@@ -20,7 +20,7 @@ import threading
 from .addon.common import kodi, log_utils
 from .addon.constants import Keys
 from .addon.utils import (i18n, get_stamp_diff, get_vodcast_color, ensure_valid_token,
-                          get_client_id, get_oauth_token, clear_oauth_tokens)
+                          get_configured_client_id, get_oauth_token, clear_oauth_tokens)
 from .addon.player import TwitchPlayer
 from .addon import api, cache, eb_server
 
@@ -215,14 +215,28 @@ class SettingsMonitor(xbmc.Monitor):
     Note on re-entrancy: clearing the store mirrors the empty values back into the Kodi
     settings, which fires onSettingsChanged again. Updating self._client_id *before*
     clearing makes that second call a no-op.
+
+    Note on empty reads: the Client-ID is read through get_configured_client_id(), never
+    through get_client_id(). The latter substitutes the bundled Client-ID whenever the
+    setting reads empty, and Kodi does hand out empty reads while another process writes
+    settings.xml -- every token write mirrors into the settings and triggers exactly that.
+    Read through get_client_id(), such a read looks like the user swapping the Client-ID and
+    costs a perfectly good token (seen in production 2026-08-24: a routine refresh succeeded and
+    was wiped 127 ms later). An empty read means "unknown", so it is ignored; the same goes
+    for the very first value we manage to read, which is adopted rather than acted upon.
     """
 
     def __init__(self):
         xbmc.Monitor.__init__(self)
-        self._client_id = get_client_id()
+        self._client_id = get_configured_client_id() or None
 
     def onSettingsChanged(self):
-        client_id = get_client_id()
+        client_id = get_configured_client_id()
+        if not client_id:
+            return  # unknown, not a change
+        if self._client_id is None:
+            self._client_id = client_id  # first value seen -> nothing to compare against yet
+            return
         if client_id == self._client_id:
             return
         self._client_id = client_id
