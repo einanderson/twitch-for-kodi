@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.twitch" version="4.0.4" name="Twitch" provider-name="anxdpanic, A Talented Community">
+<addon id="plugin.video.twitch" version="4.0.5" name="Twitch" provider-name="anxdpanic, A Talented Community">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
         <import addon="script.module.requests" version="2.9.1"/>
@@ -15,6 +15,10 @@
             <fanart>resources/media/fanart.jpg</fanart>
         </assets>
         <news>
+4.0.5
+[fix] an expired private (Turbo) token no longer takes the whole add-on down
+(Twitch answers a dead token without a "client_id" field, which ended in a KeyError)
+
 4.0.4
 [fix] the OAuth token is no longer discarded by the add-on's own token refresh
 (an empty settings read made the Client-ID watchdog believe the Client-ID had changed)

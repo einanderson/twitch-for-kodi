@@ -112,6 +112,17 @@ class Twitch:
     @cache.cache_method(cache_limit=1)
     def valid_private_token(self, client_id, token):  # client_id used for unique caching only
         token_check = self.validate(token)
+        if token_check.get('status') == 401 or 'client_id' not in token_check:
+            # A dead token comes back as {"status": 401, "message": "invalid access token"} --
+            # note there is no 'error' key, so error_check() hands the payload straight through,
+            # and no 'client_id' either. valid_token() guards against exactly this; without the
+            # same guard here every single API call died with KeyError: 'client_id' the moment
+            # the private token expired, taking the whole add-on down (seen in production 2026-08-24).
+            # Returning False lets __init__ drop the token for this session and carry on without
+            # the private benefits; the stored token is deliberately left alone (see #712).
+            log_utils.log('Private OAuth token is no longer valid, continuing without it',
+                          log_utils.LOGNOTICE)
+            return False
         if token_check['client_id'] != self.private_client_id:
             matches_default = token_check['client_id'] == utils.get_client_id(default=True)
             log_utils.log('Error: Private OAuth Client-ID mismatch', log_utils.LOGERROR)

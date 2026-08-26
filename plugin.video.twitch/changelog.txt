@@ -1,3 +1,12 @@
+4.0.5 (2026-08-24)
+[fix] an expired private (Turbo) token no longer breaks every API call
+    - Twitch answers a dead token with {"status": 401, "message": "invalid access token"}
+    - that payload carries no "error" key, so error_check() passes it straight through, and
+      no "client_id" either, so valid_private_token() died with KeyError: 'client_id'
+    - the exception happened in api.Twitch.__init__, so it took down every single route
+    - valid_token() already guarded against the same 401; valid_private_token() now does too
+      and simply continues without the private benefits, leaving the stored token untouched
+
 4.0.4 (2026-08-24)
 [fix] a routine token refresh no longer wipes the token it just obtained
     - every token write mirrors into the Kodi settings, which fires onSettingsChanged
