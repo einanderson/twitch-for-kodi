@@ -9,9 +9,12 @@
 > releases here are a personal, opinionated line that trades features for a
 > deterministic playback path — see *Limitations* below before installing.
 
-> ⚠️ **Experimental — tested only on LibreELEC 12.x / Kodi 21 (Omega) /
-> Raspberry Pi 4** with InputStream Adaptive 21.5. **Untested on any other
-> platform, OS or Kodi version.** Provided as-is, not actively maintained.
+> ⚠️ **Built for LibreELEC on the Raspberry Pi 4** — in daily use on
+> LibreELEC 12.x / Kodi 21 (Omega) with InputStream Adaptive 21.5 and on
+> LibreELEC 13 / Kodi 22 (Piers, RC2) with InputStream Adaptive 22.3.
+> **Untested on any other platform or OS.** Maintained for my own boxes;
+> provided as-is, without a support promise. Several fixes are
+> platform-independent, though — see *What is useful everywhere* below.
 
 A fork of **anxdpanic**'s Twitch addon for Kodi:
 
@@ -43,6 +46,21 @@ are kept intact.
 - **GraphQL search backend** (with Helix fallback)
 - Optional **ad-free playback** via a private (Turbo) device login
 
+## What is useful everywhere
+
+The playback path (HEVC-only rewrite, local service, 1440p cap) is tuned for the
+Raspberry Pi 4. These fixes are not tied to any platform and are offered upstream
+or can be ported to it:
+
+- The configured OAuth Client ID is no longer cleared on a token mismatch
+  (anxdpanic/plugin.video.twitch#712, PR #713).
+- The token refresh no longer wipes the token it just obtained (4.0.4), and an
+  expired private (Turbo) token no longer breaks the whole addon (4.0.5).
+- Emoji stripping keeps word boundaries (PR #714).
+- The deprecated `manifest_type` property is no longer set on ISA 21+ (PR #715).
+- "Followed games" works again — the library sends the query document instead of a
+  rotating persisted hash (script.module.python.twitch PR #142).
+
 ## Limitations — please read before installing
 
 - **There is no quality selection any more.** Preferred/default quality, the quality
@@ -58,7 +76,8 @@ are kept intact.
   3.0.3, and HEVC is offered to Twitch inside `script.module.python.twitch` — the
   plugin itself never requests a codec. With a stock library the rewrite finds no HEVC
   variant and you simply get H.264; the audio fix still applies either way.
-- Tested on one hardware/OS combination only (see the warning at the top).
+- Tested on one hardware/OS combination only — Raspberry Pi 4 with LibreELEC
+  (see the note at the top).
 
 ## Installation (sideload)
 
