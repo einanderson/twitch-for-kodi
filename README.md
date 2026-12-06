@@ -1,13 +1,17 @@
 # Twitch for Kodi — community fork
 
-> ℹ️ **Everything up to v3.0.3 is upstream — this repo continues as a 4.x line.**
-> The 3.x feature set of this fork (OAuth device-code login, Turbo/ad-free login,
-> GQL search, HEVC codec setting, search & tofu fixes, ISA improvements) was merged
-> into the original addon and released as
-> **[anxdpanic v3.0.3](https://github.com/anxdpanic/plugin.video.twitch/releases/tag/v3.0.3)**.
-> **If you want the maintained, general-purpose addon, use upstream.** The 4.x
-> releases here are a personal, opinionated line that trades features for a
-> deterministic playback path — see *Limitations* below before installing.
+> ℹ️ **Use anxdpanic's version 4 instead of this fork.**
+> [**v4.0.0-beta1**](https://github.com/anxdpanic/plugin.video.twitch/releases/tag/v4.0.0-beta1)
+> (pre-release, Dec 4, 2026) is a rewrite of the addon and covers what this fork's 4.x line
+> was built for: on InputStream Adaptive it plays the `audio_only` rendition as the only
+> audio track from a rewritten master playlist served on localhost, keeps live streams
+> playing past ad breaks, and offers H.265 (HEVC) in its codec setting, which gives
+> 1440p where Twitch offers it. It logs in through Twitch's TV client and no longer needs
+> `script.module.python.twitch`. I use v4 on my own boxes since Dec 5.
+>
+> Everything up to v3.0.3 was merged upstream as well
+> ([v3.0.3](https://github.com/anxdpanic/plugin.video.twitch/releases/tag/v3.0.3)).
+> The releases here stay available as they are, but v4 is where development continues.
 
 > ⚠️ **Built for LibreELEC on the Raspberry Pi 4** — in daily use on
 > LibreELEC 12.x / Kodi 21 (Omega) with InputStream Adaptive 21.5 and on
